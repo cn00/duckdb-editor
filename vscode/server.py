@@ -1,6 +1,5 @@
 import argparse
 import re
-import sqlite3
 import sys
 import urllib.parse
 from typing import Any
@@ -16,8 +15,14 @@ def find_widget_regexp(text: str, pattern: str, whole_word: int, case_sensitive:
 
 class Server:
     def __init__(self, database_filepath: str):
-        self.readonly_connection = sqlite3.connect("file:" + urllib.parse.quote(database_filepath) + "?mode=ro", uri=True)
-        self.readwrite_connection = sqlite3.connect(database_filepath)
+        if database_filepath.endswith(".duckdb") is None:
+            import duckdb
+            self.readonly_connection  = duckdb.connect(database_filepath, read_only=True)
+            self.readwrite_connection = duckdb.connect(database_filepath)
+        else:
+            import sqlite3
+            self.readonly_connection = sqlite3.connect("file:" + urllib.parse.quote(database_filepath) + "?mode=ro", uri=True)
+            self.readwrite_connection = sqlite3.connect(database_filepath)
 
         if sys.version_info >= (3, 8, 3):  # `deterministic` is added in Python 3.8.3  https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.create_function
             self.readonly_connection.create_function("find_widget_regexp", 4, find_widget_regexp, deterministic=True)

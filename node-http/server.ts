@@ -1,5 +1,6 @@
 import express from "express"
 import sqlite3 from "better-sqlite3"
+import duckdb from "duckdb"
 import { Packr, Unpackr } from "msgpackr"
 import fs from "fs"
 import cors from "cors"
@@ -22,14 +23,26 @@ class Server {
     private readonly readWriteConnection
 
     constructor(databaseFilepath: string) {
-        this.readonlyConnection = sqlite3(databaseFilepath, { readonly: true })
-        this.readWriteConnection = sqlite3(databaseFilepath)
+        if(databaseFilepath.endsWith(".duckdb")) {
+            this.readonlyConnection = new duckdb.Database(databaseFilepath, duckdb.OPEN_READONLY)
+            this.readWriteConnection = new duckdb.Database(databaseFilepath)
 
-        this.readonlyConnection.defaultSafeIntegers()
-        this.readWriteConnection.defaultSafeIntegers()
+            // this.readonlyConnection.defaultSafeIntegers()
+            // this.readWriteConnection.defaultSafeIntegers()
+  
+            // this.readonlyConnection.register_udf("find_widget_regexp", '{ deterministic: true, varargs: false, safeIntegers: true }', find_widget_regexp as any)
+            // this.readWriteConnection.register_udf("find_widget_regexp", '{ deterministic: true, varargs: false, safeIntegers: true }', find_widget_regexp as any)
+      }
+        else{
+            this.readonlyConnection = sqlite3(databaseFilepath, { readonly: true })
+            this.readWriteConnection = sqlite3(databaseFilepath)
 
-        this.readonlyConnection.function("find_widget_regexp", { deterministic: true, varargs: false, safeIntegers: true }, find_widget_regexp as any)
-        this.readWriteConnection.function("find_widget_regexp", { deterministic: true, varargs: false, safeIntegers: true }, find_widget_regexp as any)
+            this.readonlyConnection.defaultSafeIntegers()
+            this.readWriteConnection.defaultSafeIntegers()
+
+            this.readonlyConnection.function("find_widget_regexp", { deterministic: true, varargs: false, safeIntegers: true }, find_widget_regexp as any)
+            this.readWriteConnection.function("find_widget_regexp", { deterministic: true, varargs: false, safeIntegers: true }, find_widget_regexp as any)
+        }
     }
 
     handle(requestBodyBuffer: Buffer): [200, Buffer] | [400, string] {

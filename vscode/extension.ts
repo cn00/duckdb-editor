@@ -101,6 +101,8 @@ const checkPythonVersion = (filepath: string) => {
     if (!pythonVersionCheck.includes("True")) { return false }
     const sqliteVersionCheck = spawnSyncOr(filepath, ["-c", `import sqlite3; print(tuple(map(int, sqlite3.sqlite_version.split("."))) >= (${supportedSQLiteVersion[0]}, ${supportedSQLiteVersion[1]}))`], "")
     if (!sqliteVersionCheck.includes("True")) { return false }
+    // const duckdbVersionCheck = spawnSyncOr(filepath, ["-c", `import duckdb; print(tuple(map(int, duckdb.__version__.split("."))) >= (${supportedSQLiteVersion[0]}, ${supportedSQLiteVersion[1]}))`], "")
+    // if (!sqliteVersionCheck.includes("True")) { return false }
     return true
 }
 

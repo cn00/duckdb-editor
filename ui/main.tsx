@@ -14,6 +14,8 @@ import { onKeydown } from "./keybindings"
 import codiconTxt from "./codicon.txt?raw"
 import { useBoolean, useEventListener, useInterval } from "usehooks-ts"
 import type { JSXInternal } from "preact/src/jsx"
+// import { Buffer } from 'buffer';
+// window.Buffer = Buffer;
 
 export type VSCodeAPI = {
     postMessage(data: unknown): void

@@ -1,18 +1,23 @@
 import { defineConfig } from "vite"
 import preact from "@preact/preset-vite"
-import license from "rollup-plugin-license"
+// import license from "rollup-plugin-license"
 import path from "path"
 
 export default defineConfig({
+    resolve: {
+        alias: {
+          buffer: require.resolve('buffer/').replace(/\\/g, '/'),
+        },
+    },
     plugins: [
         preact(),
 
         // https://github.com/vitejs/vite/discussions/7722#discussioncomment-4007436
-        license({
-            thirdParty: {
-                output: path.resolve(__dirname, "./dist/assets/vendor.LICENSE.txt"),
-            },
-        }),
+        // license({
+        //     thirdParty: {
+        //         output: path.resolve(__dirname, "./dist/assets/vendor.LICENSE.txt"),
+        //     },
+        // }),
     ],
     build: {
         target: "esnext",
