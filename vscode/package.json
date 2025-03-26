@@ -1,19 +1,22 @@
 {
-  "name": "vscode-sqlite3-editor",
-  "displayName": "SQLite3 Editor",
-  "version": "0.0.0",
-  "description": "Edit SQLite3 files like you would in Excel.",
+  "name": "duckdb-editor",
+  "displayName": "DuckDB Editor",
+  "version": "0.0.1",
+  "description": "Edit DuckDB files like you would in Excel.",
   "main": "extension.js",
-  "publisher": "yy0931",
+  "publisher": "cn00",
   "repository": {
-    "url": "https://github.com/yy0931/sqlite3-editor",
+    "url": "https://github.com/cn00/sqlite3-editor",
     "type": "git"
   },
   "bugs": {
-    "url": "https://github.com/yy0931/sqlite3-editor/issues"
+    "url": "https://github.com/cn00/sqlite3-editor/issues"
   },
   "scripts": {
     "build": "pwsh ./build-dev.ps1 || ./build-dev.sh",
+    "package": "vsce package --allow-star-activation",
+    "login": "vsce login cn00",
+    "publish": "vsce publish",
     "vscode:prepublish": "npm run build",
     "test": "python3 -m pytest"
   },
