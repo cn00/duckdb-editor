@@ -21,21 +21,28 @@ const find_widget_regexp = (text: string, pattern: string, wholeWord: 0n | 1n, c
 class Server {
     private readonly readonlyConnection
     private readonly readWriteConnection
+    private readonly databaseFilepath: string
+    private readonly databaseType: string
 
     constructor(databaseFilepath: string) {
+        this.databaseFilepath = databaseFilepath
         if(databaseFilepath.endsWith(".duckdb")) {
+            this.databaseType = "duckdb"
             this.readonlyConnection = new duckdb.Database(databaseFilepath, duckdb.OPEN_READONLY)
             this.readWriteConnection = new duckdb.Database(databaseFilepath)
+            // const statement = this.readonlyConnection.prepare('SELECT * FROM widgets')
 
             // this.readonlyConnection.defaultSafeIntegers()
             // this.readWriteConnection.defaultSafeIntegers()
   
             // this.readonlyConnection.register_udf("find_widget_regexp", '{ deterministic: true, varargs: false, safeIntegers: true }', find_widget_regexp as any)
             // this.readWriteConnection.register_udf("find_widget_regexp", '{ deterministic: true, varargs: false, safeIntegers: true }', find_widget_regexp as any)
-      }
+        }
         else{
+            this.databaseType = "sqlite3"
             this.readonlyConnection = sqlite3(databaseFilepath, { readonly: true })
             this.readWriteConnection = sqlite3(databaseFilepath)
+            // const statement = this.readonlyConnection.prepare('SELECT * FROM widgets')
 
             this.readonlyConnection.defaultSafeIntegers()
             this.readWriteConnection.defaultSafeIntegers()
@@ -60,12 +67,19 @@ class Server {
                 } else {
                     // read-only
                     const statement = this.readonlyConnection.prepare(requestBody.query)
-                    if (statement.reader) {
-                        const columns = (statement.columns() as { name: string, column: string | null, table: string | null, database: string | null, type: string | null }[]).map(({ name }) => name)
-                        return [200, packr.pack({ columns, records: statement.all(...requestBody.params) })]
+                    const columns = (statement.columns() as { name: string, column: string | null, table: string | null, database: string | null, type: string | null }[]).map(({ name }) => name)
+                    let records
+                    if(this.databaseType === "duckdb"){
+                        statement.all(...requestBody.params, (row)=>{records.push(row)})
+                        return [200, packr.pack({ columns, records })]
                     } else {
-                        statement.run(...requestBody.params)
-                        return [200, packr.pack(undefined)]
+                        if (statement.reader) {
+                                records = statement.all(...requestBody.params)
+                            return [200, packr.pack({ columns, records })]
+                        } else {
+                            statement.run(...requestBody.params)
+                            return [200, packr.pack(undefined)]
+                        }
                     }
                 }
             } catch (err) {

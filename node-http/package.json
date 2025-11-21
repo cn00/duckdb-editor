@@ -14,7 +14,7 @@
   "dependencies": {
     "@types/cors": "^2.8.13",
     "better-sqlite3": "^8.0.1",
-    "duckdb-async": "^1.2.0",
+    "duckdb-async": "^1.4.2",
     "cors": "^2.8.5",
     "express": "^4.18.2",
     "msgpackr": "github:yy0931/msgpackr"

@@ -9,8 +9,9 @@ test_dir.mkdir(parents=True, exist_ok=True)
 req = test_dir/"request.msgpack"
 res = test_dir/"response.msgpack"
 
-database = test_dir/"database.msgpack"
+database = test_dir/"_test.duckdb"
 database.write_text("")
+print(f"Using database: {database}")
 server = Server(str(database))
 
 def test_readonly_query():

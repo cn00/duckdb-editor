@@ -1,12 +1,13 @@
 {
   "name": "duckdb-editor",
   "displayName": "DuckDB Editor",
-  "version": "0.0.1",
+  "version": "1.4.2",
   "description": "Edit DuckDB files like you would in Excel.",
   "main": "extension.js",
   "publisher": "cn00",
+  "icon": "icons/duckdb-logo.png",
   "repository": {
-    "url": "https://github.com/cn00/sqlite3-editor",
+    "url": "https://github.com/cn00/duckdb-editor",
     "type": "git"
   },
   "bugs": {
@@ -21,18 +22,18 @@
     "test": "python3 -m pytest"
   },
   "engines": {
-    "vscode": "1.71.0"
+    "vscode": "^1.98.0"
   },
   "categories": [
     "Other"
   ],
   "activationEvents": [
-    "onCustomEditor:sqlite3-editor.editor"
+    "onCustomEditor:duckdb-editor.editor"
   ],
   "contributes": {
     "configuration": {
       "properties": {
-        "sqlite3-editor.pythonPath": {
+        "duckdb-editor.pythonPath": {
           "type": "string",
           "default": ""
         }
@@ -40,8 +41,8 @@
     },
     "customEditors": [
       {
-        "viewType": "sqlite3-editor.editor",
-        "displayName": "SQLite3 Editor",
+        "viewType": "duckdb-editor.editor",
+        "displayName": "DuckDB Editor",
         "selector": [
           {
             "filenamePattern": "*.db"
@@ -79,7 +80,6 @@
   "devDependencies": {
     "@types/node": "^18.7.18",
     "@types/vscode": "^1.71.0",
-    "@vscode/vsce": "^2.16.0",
     "esbuild": "^0.15.7"
   },
   "dependencies": {

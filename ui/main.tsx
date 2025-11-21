@@ -95,7 +95,7 @@ const App = () => {
 
     // Reload all tables if the database file is updated
     useEventListener("message", ({ data }: remote.Message) => {
-        if (data.type === "sqlite3-editor-server" && data.requestId === undefined) {
+        if (data.type === "duckdb-editor-server" && data.requestId === undefined) {
             if (useTableStore.getState().autoReload) {
                 requireReloading()
             }
