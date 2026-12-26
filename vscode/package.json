@@ -1,35 +1,39 @@
 {
-  "name": "vscode-sqlite3-editor",
-  "displayName": "SQLite3 Editor",
-  "version": "0.0.0",
-  "description": "Edit SQLite3 files like you would in Excel.",
+  "name": "duckdb-editor",
+  "displayName": "DuckDB Editor",
+  "version": "1.4.2",
+  "description": "Edit DuckDB files like you would in Excel.",
   "main": "extension.js",
-  "publisher": "yy0931",
+  "publisher": "cn00",
+  "icon": "icons/duckdb-logo.png",
   "repository": {
-    "url": "https://github.com/yy0931/sqlite3-editor",
+    "url": "https://github.com/cn00/duckdb-editor",
     "type": "git"
   },
   "bugs": {
-    "url": "https://github.com/yy0931/sqlite3-editor/issues"
+    "url": "https://github.com/cn00/sqlite3-editor/issues"
   },
   "scripts": {
     "build": "pwsh ./build-dev.ps1 || ./build-dev.sh",
+    "package": "vsce package --allow-star-activation",
+    "login": "vsce login cn00",
+    "publish": "vsce publish",
     "vscode:prepublish": "npm run build",
     "test": "python3 -m pytest"
   },
   "engines": {
-    "vscode": "1.71.0"
+    "vscode": "^1.98.0"
   },
   "categories": [
     "Other"
   ],
   "activationEvents": [
-    "onCustomEditor:sqlite3-editor.editor"
+    "onCustomEditor:duckdb-editor.editor"
   ],
   "contributes": {
     "configuration": {
       "properties": {
-        "sqlite3-editor.pythonPath": {
+        "duckdb-editor.pythonPath": {
           "type": "string",
           "default": ""
         }
@@ -37,11 +41,14 @@
     },
     "customEditors": [
       {
-        "viewType": "sqlite3-editor.editor",
-        "displayName": "SQLite3 Editor",
+        "viewType": "duckdb-editor.editor",
+        "displayName": "DuckDB Editor",
         "selector": [
           {
             "filenamePattern": "*.db"
+          },
+          {
+            "filenamePattern": "*.duckdb"
           },
           {
             "filenamePattern": "*.sqlite"
@@ -55,6 +62,7 @@
     ]
   },
   "keywords": [
+    "duckdb",
     "sqlite",
     "sqlite3",
     "editor",
@@ -72,11 +80,11 @@
   "devDependencies": {
     "@types/node": "^18.7.18",
     "@types/vscode": "^1.71.0",
-    "@vscode/vsce": "^2.16.0",
     "esbuild": "^0.15.7"
   },
   "dependencies": {
     "@types/which": "^2.0.1",
+    "buffer": "^6.0.3",
     "msgpackr": "github:yy0931/msgpackr",
     "tempy": "^3.0.0",
     "which": "^3.0.0"

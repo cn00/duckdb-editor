@@ -101,6 +101,8 @@ const checkPythonVersion = (filepath: string) => {
     if (!pythonVersionCheck.includes("True")) { return false }
     const sqliteVersionCheck = spawnSyncOr(filepath, ["-c", `import sqlite3; print(tuple(map(int, sqlite3.sqlite_version.split("."))) >= (${supportedSQLiteVersion[0]}, ${supportedSQLiteVersion[1]}))`], "")
     if (!sqliteVersionCheck.includes("True")) { return false }
+    // const duckdbVersionCheck = spawnSyncOr(filepath, ["-c", `import duckdb; print(tuple(map(int, duckdb.__version__.split("."))) >= (${supportedSQLiteVersion[0]}, ${supportedSQLiteVersion[1]}))`], "")
+    // if (!sqliteVersionCheck.includes("True")) { return false }
     return true
 }
 
@@ -148,9 +150,9 @@ export const activate = (context: vscode.ExtensionContext) => {
                 terminal = undefined
             }
         },
-        vscode.window.registerCustomEditorProvider("sqlite3-editor.editor", {
+        vscode.window.registerCustomEditorProvider("duckdb-editor.editor", {
             async openCustomDocument(uri, openContext, token) {
-                const pythonPath = (vscode.workspace.getConfiguration("sqlite3-editor").get<string>("pythonPath") || await findPython())
+                const pythonPath = (vscode.workspace.getConfiguration("duckdb-editor").get<string>("pythonPath") || await findPython())
                 if (!pythonPath) {
                     const msg = `Could not find a Python >=${supportedPythonVersion[0]}.${supportedPythonVersion[1]} binary compiled with SQLite >=${supportedSQLiteVersion[0]}.${supportedSQLiteVersion[1]} .Install one from https://www.python.org/ or your OS's package manager (Microsoft Store, brew, apt, etc.).`
                     vscode.window.showErrorMessage(msg)
@@ -223,8 +225,8 @@ export const activate = (context: vscode.ExtensionContext) => {
 
                 context.subscriptions.push(webviewPanel.webview.onDidReceiveMessage(({ requestId, path: url, body }: { requestId: number, path: string, body: Uint8Array }) => {
                     const res = {
-                        send: (buf: Buffer | Uint8Array) => { webviewPanel.webview.postMessage({ type: "sqlite3-editor-server", requestId, body: new Uint8Array(buf) }) },
-                        status: (code: 400) => ({ send: (text: string) => { webviewPanel.webview.postMessage({ type: "sqlite3-editor-server", requestId, err: text }) } })
+                        send: (buf: Buffer | Uint8Array) => { webviewPanel.webview.postMessage({ type: "duckdb-editor-server", requestId, body: new Uint8Array(buf) }) },
+                        status: (code: 400) => ({ send: (text: string) => { webviewPanel.webview.postMessage({ type: "duckdb-editor-server", requestId, err: text }) } })
                     }
                     switch (url) {
                         case "/setState": {
@@ -250,7 +252,7 @@ export const activate = (context: vscode.ExtensionContext) => {
                         } case "/openTerminal": {
                             const { text } = packr.unpack(body) as { text: string }
                             if (!terminal || terminal.exitStatus !== undefined) {
-                                terminal = vscode.window.createTerminal("SQLite3 Editor")
+                                terminal = vscode.window.createTerminal("DuckDB")
                             }
                             const pipList = JSON.parse(spawnSyncOr(document.pythonPath, ["-m", "pip", "list", "--format=json"], "[]")) as { name: string, version: string }[]
                             terminal.sendText(text
@@ -267,7 +269,7 @@ export const activate = (context: vscode.ExtensionContext) => {
                 }))
 
                 document.watcher.on("change", () => {
-                    webviewPanel.webview.postMessage({ type: "sqlite3-editor-server" })
+                    webviewPanel.webview.postMessage({ type: "duckdb-editor-server" })
                 })
             },
         } /* satisfies */ as vscode.CustomReadonlyEditorProvider<vscode.Disposable & (

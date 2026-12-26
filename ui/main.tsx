@@ -14,6 +14,8 @@ import { onKeydown } from "./keybindings"
 import codiconTxt from "./codicon.txt?raw"
 import { useBoolean, useEventListener, useInterval } from "usehooks-ts"
 import type { JSXInternal } from "preact/src/jsx"
+// import { Buffer } from 'buffer';
+// window.Buffer = Buffer;
 
 export type VSCodeAPI = {
     postMessage(data: unknown): void
@@ -93,7 +95,7 @@ const App = () => {
 
     // Reload all tables if the database file is updated
     useEventListener("message", ({ data }: remote.Message) => {
-        if (data.type === "sqlite3-editor-server" && data.requestId === undefined) {
+        if (data.type === "duckdb-editor-server" && data.requestId === undefined) {
             if (useTableStore.getState().autoReload) {
                 requireReloading()
             }

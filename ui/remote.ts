@@ -7,7 +7,7 @@ export type SQLite3Value = string | number | bigint | Uint8Array | null
 export type TableListItem = { name: string, type: "table" | "view" | "shadow" | "virtual", wr: bigint, strict: bigint }
 export type ForeignKeyList = { id: bigint, seq: bigint, table: string, from: string, to: string, on_update: string, on_delete: string, match: string }[]
 
-export type Message = { data: { /* preact debugger also uses message events */ type: "sqlite3-editor-server" } & ({ requestId: undefined } | { requestId: number } & ({ err: string } | { body: Uint8Array })) }
+export type Message = { data: { /* preact debugger also uses message events */ type: "duckdb-editor-server" } & ({ requestId: undefined } | { requestId: number } & ({ err: string } | { body: Uint8Array })) }
 
 const packr = new Packr({ useRecords: false, preserveNumericTypes: true })
 const unpackr = new Unpackr({ largeBigIntToFloat: false, int64AsNumber: false, mapsAsObjects: true, useRecords: true, preserveNumericTypes: true })
@@ -37,7 +37,7 @@ export const post = async (url: string, body: unknown, opts: PostOptions = {}) =
             const requestId = Math.floor(Math.random() * Number.MAX_SAFE_INTEGER)
             vscode.postMessage({ requestId, path: url, body: packr.pack(body) })
             const callback = ({ data }: Message) => {
-                if (data.type !== "sqlite3-editor-server" || data.requestId !== requestId) { return }
+                if (data.type !== "duckdb-editor-server" || data.requestId !== requestId) { return }
                 window.removeEventListener("message", callback)
                 if ("err" in data) {
                     if (!opts.withoutLogging) { useTableStore.getState().addErrorMessage(data.err) }
@@ -92,7 +92,7 @@ type QueryResult<T extends string> = Promise<{
     columns: string[]
     records:
     T extends `SELECT ${string}` ? Record<string, SQLite3Value>[] :
-    T extends `PRAGMA pragma_list` ? { name: string[] } :
+    T extends `SELECT name from duckdb_settings();` ? { name: string[] } :
     (Record<string, SQLite3Value>[] | undefined)
 }>
 
@@ -146,15 +146,17 @@ export let isSQLiteOlderThan3_37 = false
 
 /** Lists tables in the database, excluding internal tables. */
 export const getTableList = async (opts: PostOptions = {}) => {
-    const tableList = await query("PRAGMA table_list", [], "r", opts)  // Requires SQLite >= 3.37.0
+    const tableList = await query("PRAGMA show_tables", [], "r", opts)  // Requires SQLite >= 3.37.0
     if (!tableList) {  // if using SQLite < 3.37.0
         isSQLiteOlderThan3_37 = true
         const tableList: TableListItem[] = []
-        for (const { name, type, sql } of (await query(`SELECT name, type, sql FROM sqlite_master WHERE NOT (name LIKE "sqlite\\_%" ESCAPE "\\") AND type IN ("table", "view", "shadow", "virtual")`, [], "r", opts)).records as { name: string, type: "table" | "view" | "shadow" | "virtual", sql: string }[]) {
+        for (const { name, type, sql } of 
+            // (await query(`SELECT name, type, sql FROM sqlite_master WHERE type IN ('table', 'view', 'shadow', 'virtual')`, [], "r", opts)).records as { name: string, type: "table" | "view" | "shadow" | "virtual", sql: string }[]) {
+            (await query(`SELECT name, type, sql FROM sqlite_master`, [], "r", opts)).records as { name: string, type: "table" | "view" | "shadow" | "virtual", sql: string }[]) {
             tableList.push({
                 name,
                 type,
-                wr: /WITHOUT\s*ROWID[^()]*$/.test(sql) ? 1n : 0n,
+                wr: 1n, // /WITHOUT\s*ROWID[^()]*$/.test(sql) ? 1n : 0n,
                 strict: 0n, // The STRICT option is introduced in SQLite 3.37.
             })
         }
